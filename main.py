@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from utils.gamma_client import GammaClient
 from utils.filters import analyze_opportunity
 from utils.models import Opportunity
+from utils.telegram_bot import send_notification
 import config
 
 def main():
@@ -102,6 +103,30 @@ def main():
 
     print("-" * 50)
     print(f"Scan Complete. Found {len(opportunities)} opportunities.")
+    
+    # Batch Notification
+    if opportunities:
+        report = f"📊 *PolyYield Hunter Report* 📊\nFound {len(opportunities)} opportunities:\n\n"
+        for opp in opportunities:
+            # Shorten question if too long
+            q_short = (opp.question[:75] + '..') if len(opp.question) > 75 else opp.question
+            
+            # Format date (e.g. Apr 12)
+            date_str = opp.end_date.strftime("%b %d")
+            
+            report += (
+                f"🔹 *{q_short}*\n"
+                f"   Outcome: {opp.outcome} | APY: {opp.apy:.0f}% | Price: ${opp.best_ask}\n"
+                f"   📅 Exp: {date_str} | [Link]({opp.url})\n\n"
+            )
+            
+            # Telegram message limit is 4096 chars. Split if needed.
+            if len(report) > 3500:
+                send_notification(report)
+                report = ""
+                
+        if report:
+             send_notification(report)
     
     for opp in opportunities:
         print(f"\n[ID: {opp.id}] {opp.question}")

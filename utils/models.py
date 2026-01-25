@@ -5,6 +5,7 @@ from typing import Optional
 class Opportunity(BaseModel):
     id: str = Field(..., description="Polymarket ID")
     question: str = Field(..., description="Market Title")
+    outcome: str = Field(..., description="Bet Outcome (e.g. Yes/No)")
     # rules can be long, so we might truncate or keep it all. Keeping it all for AI analysis.
     rules: str = Field(..., description="Full text rules") 
     url: str = Field(..., description="Polymarket URL")

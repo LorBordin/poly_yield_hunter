@@ -108,11 +108,19 @@ def analyze_opportunity(market: Dict[str, Any], order_book: Dict[str, Any], outc
         # Determine Rules
         description = market.get("description", "")
         
+        # Determine URL
+        # Prefer event slug if available, otherwise market slug
+        event_slug = market.get("slug")
+        events = market.get("events", [])
+        if events and isinstance(events, list) and "slug" in events[0]:
+             event_slug = events[0]["slug"]
+        
         return Opportunity(
             id=str(market.get("id")) + "-" + outcome_label, # Unique ID
             question=full_question,
+            outcome=outcome_label,
             rules=description,
-            url=f"https://polymarket.com/event/{market.get('slug', 'unknown')}",
+            url=f"https://polymarket.com/event/{event_slug}",
             end_date=end_date,
             best_ask=best_ask,
             liquidity_available=depth,
